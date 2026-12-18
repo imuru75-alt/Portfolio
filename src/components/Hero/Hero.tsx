@@ -1,4 +1,3 @@
-import React from 'react';
 import { Github, Send, Mouse } from 'lucide-react';
 import './Hero.css';
 import RuneText from '../RuneText/RuneText';

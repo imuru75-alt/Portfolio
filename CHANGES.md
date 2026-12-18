@@ -22,12 +22,13 @@
 | `src/utils/random.ts` | Новый: mulberry32 (фикс `react-hooks/purity`, 20 ошибок линта) |
 | `scripts/optimize-assets.mjs` | Новый: WebP q80 через sharp, kebab-case, удаление неиспользуемых ассетов |
 | `scripts/make-og-image.mjs` | Новый: og-image.png 1200×630 и скриншот карточки Portfolio из headless-скриншота сайта |
-| `scripts/check-mobile.mjs` | Новый: проверка 375px (puppeteer-core + Edge): скролл, бургер, Esc, клик вне, reduced-motion |
+| `scripts/check-mobile.mjs` | Новый: self-contained проверка 375/390/768px (puppeteer-core + Edge): сам поднимает и гасит vite preview; горизонтальный скролл проверяется с инъекцией `overflow-x:visible` (src не трогается); бургер (Esc, клик вне), reduced-motion |
 | `public/favicon.svg` | Новый: руна ᛉ путями (без зависимости от шрифтов) |
 | `public/og-image.png` | Новый: реальный скриншот первого экрана сайта, 1200×630, 31.8 КБ |
 | `public/vite.svg` | Удалён (дефолтный favicon) |
 | `README.md` | Стек по факту, «что реализовано», запуск, `.env`; убраны FSD/best practices |
-| `.gitignore` | Промежуточные файлы проверок, `.env` |
+| `.gitignore` | Промежуточные файлы проверок, `.env`, `*.tsbuildinfo` |
+| `src/App.tsx`, `Hero.tsx`, `Header.tsx`, `Contact.tsx`, `ForgeSparks.tsx`, `Trophies.tsx` | Убран неиспользуемый default-импорт React (`noUnusedLocals: true`, хуки оставлены) |
 | `src/assets/**` | Переименованы в kebab-case, конвертированы в WebP, неиспользуемые удалены (таблица ниже) |
 
 ## Ассеты: было → стало
@@ -53,17 +54,20 @@
 
 ## Вес сборки
 
-| Метрика | Было (baseline) | Стало |
+Baseline — замер владельца (2026-12-18, dist старого `portfolio-viking`): **dist ≈2508 КБ, картинки 2220.52 КБ**.
+Контрольная сборка копии до правок дала 2988.7 КБ (картинки 2771.0 КБ): старый dist был устаревшим и не содержал `valley-bg.jpg`, `shield.png`, `hammer.png` (суммарно ≈538 КБ) — этим объясняется расхождение.
+
+| Метрика | Было (замер владельца) | Стало |
 |---|---:|---:|
-| dist всего | 2988.7 КБ | **594.4 КБ** |
-| картинки всего | 2771.0 КБ | **321.9 КБ** (каждая ≤120 КБ, макс. 45.3) |
+| dist всего | ≈2508 КБ | **594.4 КБ** |
+| картинки всего | 2220.52 КБ | **321.9 КБ** (каждая ≤120 КБ, макс. 45.3) |
 | JS (gzip) | 217.10 (68.33) | 216.27 (**68.10**) |
 | CSS (gzip) | 70.36 (10.03) | 60.67 (**9.10**) |
 
 ## Проверки
 
-- `npm run build`, `npm run lint` — без ошибок.
-- 375px при временно отключённом `overflow-x:hidden`: `scrollWidth=375` (горизонтального скролла нет); бургер открывается/закрывается (Esc, клик вне, клик по пункту), `aria-expanded`, блокировка скролла body — 9/9 PASS (`scripts/check-mobile.mjs`).
+- `npx tsc -b`, `npm run lint`, `npm run build` — без ошибок.
+- `node scripts/check-mobile.mjs` — 15/15 PASS: 375/390/768px без горизонтального скролла при отключённом инъекцией `overflow-x:hidden`; на 375/390 бургер виден (десктоп-навигация скрыта), меню открывается с `aria-expanded=true` и блокировкой скролла body, закрывается по Esc и клику вне; на 768 бургер скрыт, навигация видна; дождь на мобильных отключён; reduced-motion → сразу текст без рун.
 - Пустой `VITE_SITE_URL`: в `dist/index.html` нет `og:url`, `og:image`, canonical, пустых `content=""`; title/description/favicon/theme-color/`lang="ru"` на месте.
 - `VITE_SITE_URL=https://example.com`: все og-адреса абсолютные от домена; `og-image.png` отдаёт 200 на preview-сервере.
 - Lighthouse mobile: **Performance 98, Accessibility 100, Best Practices 100, SEO 92** (LCP 2.2 s, TBT 0 ms, CLS 0.026).

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import './Trophies.css';
 import RuneText from '../RuneText/RuneText';
 import { Github, ExternalLink } from 'lucide-react';

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import './Contact.css';
 import RuneText from '../RuneText/RuneText';
 import { Send, Github, Mail, Copy, CheckCircle } from 'lucide-react';

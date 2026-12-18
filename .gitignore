@@ -28,3 +28,4 @@ raw-screenshot.png
 mobile-check.png
 lighthouse-report.json
 .env
+*.tsbuildinfo

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import './ForgeSparks.css';
 import { createRandom } from '../../utils/random';
 
